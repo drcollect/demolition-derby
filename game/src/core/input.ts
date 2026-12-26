@@ -38,6 +38,8 @@ export class Input {
   private pressed = new Set<Action>();
   private steerKb = 0;
   private gpPrev: boolean[] = [];
+  /** Optional second input source for the same local car. */
+  phone?: { drive: DriverInput; lookBack: boolean; pressed: Set<Action> };
   lookBack = false;
   usingGamepad = false;
   /** Called on the first real user gesture (audio unlock). */
@@ -71,11 +73,12 @@ export class Input {
 
   /** One-shot actions since the last call to endFrame(). */
   wasPressed(a: Action) {
-    return this.pressed.has(a);
+    return this.pressed.has(a) || !!this.phone?.pressed.has(a);
   }
 
   endFrame() {
     this.pressed.clear();
+    this.phone?.pressed.clear();
   }
 
   private pad(): Gamepad | null {
@@ -147,6 +150,15 @@ export class Input {
         horn = horn || !!p.buttons[GP.X]?.pressed;
         this.lookBack = this.lookBack || !!p.buttons[GP.B]?.pressed || !!p.buttons[GP.LB]?.pressed;
       }
+    }
+    if (this.phone) {
+      const d = this.phone.drive;
+      throttle = Math.max(throttle, d.throttle);
+      brake = Math.max(brake, d.brake);
+      if (Math.abs(d.steer) > Math.abs(steer)) steer = d.steer;
+      handbrake ||= d.handbrake;
+      horn ||= d.horn;
+      this.lookBack ||= this.phone.lookBack;
     }
     return { throttle, brake, steer: clamp(steer, -1, 1), handbrake, horn };
   }

@@ -13,6 +13,8 @@ export const EVENTS: { id: EventId; label: string; info: string }[] = [
   { id: 'total', label: 'TOTAL DESTRUCTION', info: 'The Bowl. Every other car is coming for you. Last as long as you can.' },
 ];
 
+const lapChoices = [3, 5, 10, 15];
+
 export interface GarageState {
   event: EventId;
   laps: number;
@@ -148,7 +150,6 @@ export class Screens {
     const lapsRow = el('div', '', setup);
     el('div', 'field-label', lapsRow, 'LAPS');
     const lapsSeg = el('div', 'seg', lapsRow);
-    const lapChoices = [3, 5, 10, 15];
     const laps = lapChoices.map((n) => {
       const b = el('button', '', lapsSeg, String(n));
       b.onclick = () => {
@@ -246,6 +247,15 @@ export class Screens {
     this.refreshGarage();
   }
 
+  cycleSetup(field: 'event' | 'laps' | 'difficulty' | 'opponents') {
+    const g = this.garage;
+    if (field === 'event') g.event = EVENTS[(EVENTS.findIndex((e) => e.id === g.event) + 1) % EVENTS.length].id;
+    if (field === 'laps') g.laps = lapChoices[(lapChoices.indexOf(g.laps) + 1) % lapChoices.length];
+    if (field === 'difficulty') g.difficulty = (g.difficulty + 1) % DIFFICULTIES.length;
+    if (field === 'opponents') g.opponents = (g.opponents % 11) + 1;
+    this.refreshGarage();
+  }
+
   cyclePaint(d: number) {
     const i = PAINTS.indexOf(this.livery().color);
     this.setLivery({ color: PAINTS[(i + d + PAINTS.length) % PAINTS.length] });
@@ -306,6 +316,10 @@ export class Screens {
 
   menuConfirm() {
     this.menuItems[this.menuSel]?.action();
+  }
+
+  get menuOptions(): readonly MenuItem[] {
+    return this.menuItems;
   }
 
   get hasMenu() {

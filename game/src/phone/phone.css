@@ -1,0 +1,76 @@
+#ui .phone-btn {
+  position: absolute;
+  bottom: 36px;
+  z-index: 4;
+  left: 50%;
+  transform: translateX(-50%) skewX(-7deg);
+  max-width: 36vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: rgba(12, 9, 6, 0.86);
+  border: 2px solid var(--yellow);
+  color: var(--yellow);
+  font: 800 15px var(--text);
+  letter-spacing: 1.5px;
+  padding: 8px 16px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+#ui:has(.title-screen) .phone-btn {
+  bottom: 12%;
+  padding: 12px 26px;
+  font-size: 20px;
+  box-shadow: 0 5px #000;
+}
+#ui:has(.garage) .phone-btn {
+  top: 22px;
+  bottom: auto;
+}
+#ui:has(.overlay) .phone-btn {
+  left: auto;
+  right: 16px;
+  top: 16px;
+  bottom: auto;
+  transform: skewX(-7deg);
+}
+#ui .phone-btn:hover,
+#ui .phone-btn:focus-visible {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.phone-panel {
+  width: min(440px, 80vw);
+  min-width: 0;
+  color: var(--paper);
+  font-size: 19px;
+  line-height: 1.35;
+}
+.phone-panel::backdrop {
+  background: rgba(0, 0, 0, 0.64);
+}
+.phone-panel strong,
+.phone-panel b {
+  display: block;
+  color: var(--yellow);
+  letter-spacing: 3px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.phone-panel h2 {
+  margin: 6px auto;
+  text-transform: uppercase;
+  font-size: 32px;
+}
+.phone-panel img {
+  width: min(290px, 40vh);
+  background: white;
+  padding: 14px;
+}
+.phone-panel small:not(:empty) {
+  display: block;
+  margin-bottom: 18px;
+}
+.phone-panel [hidden] {
+  display: none;
+}

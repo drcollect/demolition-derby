@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:phone": "node scripts/phone.mjs",
     "build:pages": "tsc --noEmit && vite build --base=/demolition-derby/ --outDir dist-pages --emptyOutDir && node scripts/pages.mjs",
     "publish:pages": "node scripts/publish-pages.mjs",
     "typecheck": "tsc --noEmit",
