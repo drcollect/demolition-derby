@@ -54,7 +54,7 @@ clock says whether it's on. The sound pauses while the tab is hidden.
 ### Optional phone wheel
 
 The regular dev, static and Pages builds use the local controls above. To add a phone for the
-same player, get [Controller+ SDK v0.40.2](https://github.com/controller-plus/sdk/tree/v0.40.2)
+same player, get [Controller+ SDK v0.41.4](https://github.com/controller-plus/sdk/tree/v0.41.4)
 in a separate checkout. From `game/`, after installing the game dependencies, run
 
 ```bash
@@ -71,9 +71,10 @@ Pick a car and event on the phone, then turn it sideways. Drag the wheel and pre
 Hold Brake to reverse. E-Brake or the right paddle pulls the handbrake, the left paddle honks.
 Hold Rear to look back. Start pauses and Select mutes. If the phone drops, reopen the controller
 in the same browser within five minutes and tap Resume. Use the phone button on the computer
-to disconnect or pair again.
+to disconnect or pair again. Cancel stops a pending connection even while the host is waiting for the relay's
+welcome message.
 
-The build reads SDK modules from Git commit `ae799eefe9eb24729b8b618383e7f55287abbe8f`.
+The build reads SDK modules from Git commit `d85fbedf84f17e1ce18cbe5482a36058043c068c`.
 Keep `dist/controller-plus/LICENSE.md` (All Blue LLC's SDK Integration License) with them.
 Connect or Retry imports the local `controller-plus/src/relay-host.mjs` and its dependencies,
 then posts the game ID, title and seat limit to `https://controller.plus/relay/api/rooms`.

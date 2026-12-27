@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 
 const sdk = process.argv[2];
 if (!sdk) throw new Error('Usage: npm run build:phone -- /path/to/controller-plus-sdk');
-const revision = 'ae799eefe9eb24729b8b618383e7f55287abbe8f'; // v0.40.2
+const revision = 'd85fbedf84f17e1ce18cbe5482a36058043c068c'; // v0.41.4
 const git = (...args) => execFileSync('git', ['-C', sdk, ...args]);
 const files = git('ls-tree', '-r', '--name-only', revision, 'src').toString().split('\n')
   .filter((f) => /^src\/[\w-]+\.mjs$/.test(f));

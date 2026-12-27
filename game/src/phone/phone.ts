@@ -11,7 +11,7 @@ interface Room {
   qrSVG: string;
   joinCode: string | null;
   session: { reconnect: boolean; on(type: string, fn: () => void): () => void };
-  on(type: 'input', fn: (e: { playerId: string; input: Pad }) => void): () => void;
+  on(type: 'input', fn: (e: { playerId: string; input: Pad; recovered?: boolean }) => void): () => void;
   on(type: 'event', fn: (e: { playerId: string; event: string; payload: { id?: string; index?: number } }) => void): () => void;
   on(type: 'reconnect' | 'leave' | 'disconnect' | 'removed' | 'join', fn: (e: { playerId: string }) => void): () => void;
   on(type: 'error', fn: (e: { code?: string }) => void): () => void;
@@ -61,14 +61,16 @@ export class Phone {
       if (request.signal.aborted) return;
       const room: Room = await createRoom({
         game: { id: 'demolition-derby', name: 'Demolition Derby' },
+        signal: request.signal,
         relay: 'https://controller.plus', maxPlayers: 1, localControllers: false, peer: false,
         inputFilter: ({ input }: { input: Pad }) => validPad(input),
         fetchImpl: (url: string, init: RequestInit) => fetch(url, {
-          ...init, signal: AbortSignal.any([request.signal, init.signal!]),
+          ...init,
           referrerPolicy: 'no-referrer', credentials: 'omit', redirect: 'error',
         }),
       });
       if (request.signal.aborted) return room.close();
+      this.pending = undefined;
       this.room = room;
       this.expires = Date.parse(room.expires);
       this.listen(room);
@@ -106,8 +108,8 @@ export class Phone {
       room.on('leave', away),
       room.on('removed', ({ playerId }) => { if (playerId === this.player) this.stop(); }),
       room.on('error', ({ code }) => { if (code) this.stop(true); }),
-      room.on('input', ({ playerId, input }) => {
-        if (playerId === this.player && !this.panel.dialog.open && this.screen() === 'run') this.controls?.read(input);
+      room.on('input', ({ playerId, input, recovered }) => {
+        if (playerId === this.player && !this.panel.dialog.open && this.screen() === 'run') this.controls?.read(input, recovered);
       }),
       room.on('event', ({ playerId, event, payload }) => {
         if (playerId !== this.player || this.panel.status !== 'paired') return;

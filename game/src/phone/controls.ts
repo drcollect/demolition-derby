@@ -29,9 +29,10 @@ export class WheelInput {
   lookBack = false;
   private last: number[] = [];
 
-  read({ axes, buttons }: Pad) {
+  read({ axes, buttons }: Pad, recovered = false) {
     const down = (i: number) => buttons[i] > 0.5;
-    const edge = (i: number) => down(i) && !(this.last[i] > 0.5);
+    // A recovered hold restores driving after a safety release without a new button press.
+    const edge = (i: number) => !recovered && down(i) && !(this.last[i] > 0.5);
     if (edge(9)) this.pressed.add('pause');
     if (edge(3)) this.pressed.add('camera');
     if (edge(2)) this.pressed.add('reset');

@@ -42,6 +42,22 @@ test('Short taps survive polling, holds do not repeat and invalid samples are re
   }
 });
 
+test('Recovered holds restore driving without replaying button presses', () => {
+  const p = new WheelInput();
+  const held = pad(0.5, { 2: 1, 3: 1, 7: 0.8, 8: 1, 9: 1 });
+  p.read(held);
+  p.pressed.clear();
+  p.read(pad()); // safety release
+  assert.ok(p.drive.steer === 0 && p.drive.throttle === 0);
+  p.read(held, true);
+  assert.deepEqual(p.drive, { ...emptyInput(), steer: -0.5, throttle: 0.8 });
+  p.read(held);
+  assert.equal(p.pressed.size, 0);
+  p.read(pad());
+  p.read(held);
+  assert.deepEqual(p.pressed, new Set(['reset', 'camera', 'mute', 'pause']));
+});
+
 test('Garage keys follow the selected event and results reuse the game actions', () => {
   let started = 0;
   const confirm = () => started++;
