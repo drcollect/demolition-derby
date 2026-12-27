@@ -51,6 +51,42 @@ left stick steer, A handbrake, Y camera, B look back.
 **Sound** starts on the first click or key press (browsers block audio until then). The badge under the
 clock says whether it's on. The sound pauses while the tab is hidden.
 
+### Optional phone wheel
+
+The regular dev, static and Pages builds use the local controls above. To add a phone for the
+same player, get [Controller+ SDK v0.41.4](https://github.com/controller-plus/sdk/tree/v0.41.4)
+in a separate checkout. From `game/`, after installing the game dependencies, run
+
+```bash
+npm run build:phone -- /path/to/sdk
+npm run preview -- --host 127.0.0.1
+```
+
+Open the preview on the computer. Choose **Play with phone**, then **Connect**. Scan the code on
+the computer with the phone camera, choose **Join in your browser**, then Play or Skip. No app or
+account is needed. Keep the invitation private. **P1 GOLD / PHONE** is the driver in all three
+events. The other cars are AI. The keyboard and gamepad still work.
+
+Pick a car and event on the phone, then turn it sideways. Drag the wheel and press Gas together.
+Hold Brake to reverse. E-Brake or the right paddle pulls the handbrake, the left paddle honks.
+Hold Rear to look back. Start pauses and Select mutes. If the phone drops, reopen the controller
+in the same browser within five minutes and tap Resume. Use the phone button on the computer
+to disconnect or pair again. Cancel stops a pending connection even while the host is waiting for the relay's
+welcome message.
+
+The build reads SDK modules from Git commit `d85fbedf84f17e1ce18cbe5482a36058043c068c`.
+Keep `dist/controller-plus/LICENSE.md` (All Blue LLC's SDK Integration License) with them.
+Connect or Retry imports the local `controller-plus/src/relay-host.mjs` and its dependencies,
+then posts the game ID, title and seat limit to `https://controller.plus/relay/api/rooms`.
+The host uses the returned relay WebSocket, including on reconnect. No relay discovery or peer
+connection. Scanning opens the service's own phone client. The service handles connection
+metadata, nickname, controls, menu labels and choices, and impact feedback. Simulation, scores
+and account details stay out of relay messages. The hosted phone client sends usage counts with
+a random browser ID unless Global Privacy Control or Do Not Track is enabled.
+
+Run `node --test scripts/phone.test.mjs` for input and menu checks. Run `npm run build` to
+replace the optional build with the regular static game.
+
 ## The game
 
 - **Events:** the Figure 8 race (the default), Destruction Derby, or Total Destruction, where every other

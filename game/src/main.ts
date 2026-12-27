@@ -58,6 +58,7 @@ class App {
   private cam: GameCamera;
   private hud: Hud;
   private screens: Screens;
+  private phone?: import('./phone/phone').Phone;
   private templates = new Map<string, CarTemplate>();
   private env!: THREE.Texture;
   private envDusk: THREE.Texture | null = null;
@@ -142,6 +143,19 @@ class App {
     this.state = 'title';
     this.startDemo();
     title.ready();
+    if (import.meta.env.MODE === 'phone') {
+      void import('./phone/phone').then(({ Phone }) => {
+        this.phone = new Phone(this.input, this.screens, () => {
+          if (this.state !== 'match') return this.state;
+          if (this.paused) return 'pause';
+          const m = this.match!;
+          if (m.phase === 'run' && m.player.wrecked) return 'wrecked';
+          return m.phase === 'countdown' ? 'run' : m.phase;
+        }, () => {
+          if (this.state === 'match' && !this.paused) this.setPaused(true);
+        });
+      }).catch(() => console.warn('Phone controls unavailable'));
+    }
     requestAnimationFrame((t) => this.frame(t));
   }
 
@@ -492,6 +506,7 @@ class App {
       this.renderer.render(this.showroom.scene, this.showroom.camera);
     }
     this.input.endFrame();
+    this.phone?.update();
 
     this.fpsAcc.t += dt;
     this.fpsAcc.n++;
@@ -551,6 +566,7 @@ class App {
       this.cam.orbit(dt, view.curPos.clone().setY(view.curPos.y + 0.8), 11, 4.5, 0.25, this.camLimit(m) - 2);
     } else {
       if (m.playerHits > 0) {
+        this.phone?.impact(m.playerHits);
         this.cam.shake(Math.min(1, m.playerHits * 1.4));
         m.playerHits = 0;
       }
